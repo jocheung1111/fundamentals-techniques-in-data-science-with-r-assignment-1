@@ -56,3 +56,5 @@ ESS <- mutate(ESS, weighta = if_else(weighta %in% c(777, 888, 999), NA_real_, we
 ESS <- mutate(ESS, BMI = weighta/(height^2))
 describe(ESS$BMI)
 table(ESS$BMI)
+
+jshfsdhf
