@@ -1,7 +1,7 @@
 library(dplyr)
 library(haven)
 library(psych)
-library(Hmisc)
+library(ggplot2)
 library(broom)
 library(knitr)
 
@@ -66,6 +66,28 @@ ESS_clean <- ESS |>
   select(BMI, dosprt, alcwk, cgtsmok) |>
   na.omit()
 
+# Scatterplots and correlation tests for dosprt
+ggplot(ESS_clean, aes(x = dosprt, y = BMI)) +
+	geom_jitter()
+
+cor.test(ESS_clean$dosprt, ESS_clean$BMI)
+
+# Scatterplots and correlation tests for alcwk
+ggplot(ESS_clean, aes(x = alcwk, y = BMI)) +
+	geom_point()
+
+cor.test(ESS_clean$alcwk, ESS_clean$BMI)	
+
+# Scatterplots and correlation of the continuous predictors
+ggplot(ESS_clean, aes(x = dosprt, y = alcwk)) +
+	geom_jitter()
+
+cor.test(ESS_clean$dosprt, ESS_clean$alcwk)
+
+# boxplot and group means for cgtsmk
+ggplot(ESS_clean, aes(x = cgtsmok, y = BMI)) +
+	geom_boxplot()
+
 # 1. Regression with sport
 fit1 <- lm(BMI ~ dosprt, data = ESS_clean)
 
@@ -75,19 +97,23 @@ fit2 <- lm(BMI ~ dosprt + alcwk, data = ESS_clean)
 # 3. Add smoking 
 fit3 <- lm(BMI ~ dosprt + alcwk + cgtsmok, data = ESS_clean)
 
+# 4. Add interaction between sport and alcohol (moderation)
+fit4 <- lm(BMI ~ dosprt * alcwk + cgtsmok, data = ESS_clean)
+
 # Compare models
-anova(fit1, fit2, fit3)
-AIC(fit1, fit2, fit3)
-BIC(fit1, fit2, fit3)
+anova(fit1, fit2, fit3, fit4)
+AIC(fit1, fit2, fit3, fit4)
+BIC(fit1, fit2, fit3, fit4)
 
 # Verschil in verklaarde variantie (Delta R^2)
 summary(fit2)$r.squared - summary(fit1)$r.squared
 summary(fit3)$r.squared - summary(fit2)$r.squared
+summary(fit4)$r.squared - summary(fit3)$r.squared
 
 # Table results of model 3
 tidy(fit3, conf.int = TRUE) |>
   mutate(term = recode(term,
-    "(Intercept)" = "Intercept (Non-smoker)",
+    "(Intercept)" = "Intercept",
     "dosprt" = "Days of sport per week",
     "alcwk" = "Weekly alcohol (grams)",
     "cgtsmokI have only smoked a few times" = "Smoked a few times",
